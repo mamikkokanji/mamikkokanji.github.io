@@ -1,7 +1,7 @@
 {
   "name": "kanji-friends-ios",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "scripts": {
     "prepare-www": "python3 prepare_www.py",
     "sync": "python3 prepare_www.py && npx cap sync",
