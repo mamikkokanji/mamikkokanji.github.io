@@ -1880,7 +1880,7 @@ window.KF_CLEAR=function(o){ // o={name, next(名前|null), place("しま"など
     </div>`;
     document.body.appendChild(ov);
     const close=()=>{ ov.remove(); const n=document.getElementById("nextBtn"); if(n) n.focus({preventScroll:true}); };
-    ov.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest("[data-a]"); if(!b){ if(ev.target===ov) close(); return; }
+    ov.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest("[data-a]"); if(!b) return;   // わくの外を さわっても とじない（MAさん 2026-12-05）
       const a=b.dataset.a; close();
       if(a==="buy"&&window.KF_PAY) KF_PAY.open();
       if(a==="go"&&o.go){ o.go(); const q=document.getElementById("quiz"); if(q) q.scrollIntoView({behavior:"smooth",block:"start"}); } });
