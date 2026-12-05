@@ -1939,6 +1939,49 @@ if((CH==="pirate"||CH==="unicorn") && typeof renderSea==="function"){
   try{ (window.renderRoom||window.renderNest)(); }catch(e){ meter(); }
 })();
 </script>
+<script>
+// しけんはんい（MAさん 2026-12-05）：トップで えらんだ 漢字だけから 出題する
+// 保存：localStorage kanji-range-v1 = {"<学年>":{ks:"字字字…", on:true|false}}（キャラ共通）
+(function(){
+  if(typeof pool!=="function"||typeof state!=="object"||typeof ALL==="undefined") return;
+  const G=window.KF_GRADE, RK="kanji-range-v1";
+  function load(){ try{ const v=JSON.parse(localStorage.getItem(RK)||"{}"); return v&&typeof v==="object"?v:{}; }catch(e){ return {}; } }
+  const all=load(), R=all[G]; if(!R||!R.ks) return;
+  const set=new Set(Array.from(R.ks)), RA=ALL.filter(c=>set.has(c.k));
+  if(!RA.length) return;
+  const on=R.on!==false;
+  const css=document.createElement("style");
+  css.textContent=`.rng-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#FFF4D6;border:2px solid #E7B93E;color:#5B4413;border-radius:14px;padding:8px 12px;font-weight:700;font-size:.9rem;margin:8px 0}
+.rng-bar.off{background:var(--surface,#fff);border-color:var(--line,#e5e0d8);color:var(--muted,#777)}
+.rng-bar span{flex:1 1 12em}
+.rng-bar button{font:inherit;font-weight:800;font-size:.82rem;border:2px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:4px 12px;cursor:pointer}
+@media (prefers-color-scheme: dark){.rng-bar{background:#3A3018;color:#F5DE9C;border-color:#8A6D23}}`;
+  document.head.appendChild(css);
+  const bar=document.createElement("div"); bar.className="rng-bar"+(on?"":" off"); bar.setAttribute("role","status");
+  bar.innerHTML=on?`<span>🎯 しけんはんいの ${RA.length}字から 出しているよ</span><button type="button" id="rngT">ぜんぶから 出す</button>`
+                  :`<span>🎯 しけんはんい（${RA.length}字）が えらんであるよ</span><button type="button" id="rngT">はんいだけ 出す</button>`;
+  const hd=document.querySelector("header"); if(hd) hd.after(bar);
+  document.getElementById("rngT").onclick=()=>{
+    const a=load(); if(a[G]){ a[G].on=!on; try{ localStorage.setItem(RK,JSON.stringify(a)); }catch(e){} }
+    try{ state.cur=null; state.chap=null; save(); }catch(e){}
+    location.reload();
+  };
+  if(!on) return;
+  // 出題は はんいの 字だけ（進み具合の「チャプター練習」を えらんだ ときは その チャプター）
+  const _p=pool;
+  pool=function(){ if(state.chap!=null) return _p.apply(this,arguments); return RA; };
+  pickTarget=function(){
+    const P=pool();
+    const missed=P.filter(c=>state.miss[c.k]>0);
+    if(missed.length&&Math.random()<0.35) return missed[Math.floor(Math.random()*missed.length)];
+    const fresh=P.filter(c=>!(state.found||{})[c.k]);
+    if(fresh.length&&Math.random()<0.6) return fresh[Math.floor(Math.random()*fresh.length)];
+    return P[Math.floor(Math.random()*P.length)];
+  };
+  // いま 出ている 問題が はんいの 外なら 出しなおす
+  try{ const ck=current&&(current.k||(current.t&&current.t.k)); if(ck&&!set.has(ck)) renderQuestion(); }catch(e){}
+})();
+</script>
 <script>if(window.KF_PAY) KF_PAY.guardQuiz();</script>
 <script>
 if("serviceWorker" in navigator){ window.addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); }); }
