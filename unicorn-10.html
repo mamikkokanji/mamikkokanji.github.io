@@ -1813,7 +1813,15 @@ if((CH==="pirate"||CH==="unicorn") && typeof renderSea==="function"){
   function learned(){ try{ const v=JSON.parse(localStorage.getItem("kanji-learn-v1")||"{}"); const L=(v.learned||{})[CH+"-"+G]||{}; return KS.filter(k=>L[k]).length; }catch(e){ return 0; } }
   function pts(){ const f=state.found||{}; return learned()+KS.filter(k=>f[k]).length; }
   const at=s=>Math.ceil(s*MAX/LAST);           // s だんかいめに なる ポイント
-  window.stageOf=function(){ const p=pts(); return p>=MAX?LAST:Math.min(LAST-1,Math.floor(p*LAST/MAX)); };
+  // 前の しくみ（正解の数÷PER、アプリ1.0）で とどいていた だんかいより 下げない（MAさん 2026-12-05）
+  // はじめて ひらいたときに 1回だけ きろくし、「記録をリセット」で 0 に もどす。
+  const FK="kanji-evo-keep-v1", SK=(typeof KEY==="string")?KEY:(CH+"-"+G);
+  function fl(){ try{ return JSON.parse(localStorage.getItem(FK)||"{}")||{}; }catch(e){ return {}; } }
+  function setFloor(v){ try{ const o=fl(); o[SK]=v; localStorage.setItem(FK,JSON.stringify(o)); }catch(e){} }
+  let floor=fl()[SK];
+  if(typeof floor!=="number"){ floor=(typeof PER==="number"&&PER>0)?Math.min(LAST,Math.floor((state.correct||0)/PER)):0; setFloor(floor); }
+  document.addEventListener("click",e=>{ if(e.target&&e.target.id==="resetYes"){ floor=0; setFloor(0); } },true);
+  window.stageOf=function(){ const p=pts(); const s=p>=MAX?LAST:Math.min(LAST-1,Math.floor(p*LAST/MAX)); return Math.max(s,floor); };
   function meter(){
     const bar=document.getElementById("meterBar"), txt=document.getElementById("meterTxt"); if(!bar||!txt) return;
     const st=stageOf(), p=pts();
