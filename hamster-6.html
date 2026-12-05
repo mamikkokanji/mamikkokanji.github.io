@@ -1721,6 +1721,42 @@ function hoi(a){
   $q(".pz-rule .pz-big").addEventListener("click",()=>{ $q(".pz-rule").remove(); setup(); });
 }
 
+
+// ---------- ばしょを クリアしたら 大きく「クリア！」と出して、つぎへ 行くか きく（MAさん 2026-12-05） ----------
+window.KF_CLEAR=function(o){ // o={name, next(名前|null), place("しま"など), locked, go()}
+  const show=()=>{
+    const ev=document.getElementById("evo");
+    if(ev&&!ev.hidden){ setTimeout(show,400); return; }   // しんかの お知らせが おわってから
+    if(!document.getElementById("kfclr-css")){ const c=document.createElement("style"); c.id="kfclr-css"; c.textContent=`
+.kfclr-ov{position:fixed;inset:0;z-index:500;background:rgba(30,25,20,.5);display:flex;align-items:center;justify-content:center;padding:16px;animation:kfclrF .25s ease-out}
+.kfclr{background:var(--surface,#fff);color:var(--ink,#333);border-radius:24px;max-width:380px;width:100%;padding:22px 18px 16px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.25);animation:kfclrP .45s cubic-bezier(.2,1.6,.4,1)}
+.kfclr .big{font-size:2.6rem;font-weight:900;letter-spacing:.08em;color:var(--acc,#E08A2E);margin:0;line-height:1.2}
+.kfclr .em{font-size:2.4rem;line-height:1}
+.kfclr p{margin:8px 0;line-height:1.6;font-weight:700}
+.kfclr button{font:inherit;font-weight:800;display:block;width:100%;border-radius:14px;padding:13px;margin-top:10px;cursor:pointer;font-size:1rem}
+.kfclr .go{background:var(--acc,#E08A2E);border:0;color:#fff;font-size:1.08rem}
+.kfclr .stay{background:transparent;border:2px solid var(--line,#e5e0d8);color:var(--ink,#333)}
+@keyframes kfclrF{from{opacity:0}}@keyframes kfclrP{from{transform:scale(.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.kfclr-ov,.kfclr{animation:none}}`; document.head.appendChild(c); }
+    const ov=document.createElement("div"); ov.className="kfclr-ov"; ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true"); ov.setAttribute("aria-label","クリア");
+    const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+    ov.innerHTML=`<div class="kfclr"><div class="em">🎉</div><p class="big">クリア！</p>
+      <p>「${e(o.name)}」の かんじを ぜんぶ みつけたよ！</p>
+      ${!o.next?`<p>ぜんぶの ${e(o.place)}を クリアした！ おめでとう！</p><button type="button" class="go" data-a="x">やったね！</button>`
+        :o.locked?`<p>つぎの ${e(o.place)}「${e(o.next)}」は 🔒「ぜんぶ ひらく」で いけるよ</p><button type="button" class="go" data-a="buy">🔒 ぜんぶ ひらく</button><button type="button" class="stay" data-a="x">とじる</button>`
+        :`<p>つぎの ${e(o.place)}「${e(o.next)}」へ いく？</p><button type="button" class="go" data-a="go">つぎの ${e(o.place)}へ いく ›</button><button type="button" class="stay" data-a="x">ここで もうすこし れんしゅうする</button>`}
+    </div>`;
+    document.body.appendChild(ov);
+    const close=()=>{ ov.remove(); const n=document.getElementById("nextBtn"); if(n) n.focus({preventScroll:true}); };
+    ov.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest("[data-a]"); if(!b){ if(ev.target===ov) close(); return; }
+      const a=b.dataset.a; close();
+      if(a==="buy"&&window.KF_PAY) KF_PAY.open();
+      if(a==="go"&&o.go){ o.go(); const q=document.getElementById("quiz"); if(q) q.scrollIntoView({behavior:"smooth",block:"start"}); } });
+    ov.querySelector(".go").focus({preventScroll:true});
+  };
+  setTimeout(show,500);
+};
+
 // ---------- パイレーツ・ユニコーン：ボス戦のかわりに、ぜんぶ みつけたら つぎへ ----------
 if((CH==="pirate"||CH==="unicorn") && typeof renderSea==="function"){
   const PLACE=CH==="pirate"?"しま":"くに";
@@ -1738,6 +1774,9 @@ if((CH==="pirate"||CH==="unicorn") && typeof renderSea==="function"){
       row.className="bossrow nb";
       row.innerHTML=`<p>${clr?(last?"🎉 ぜんぶの "+PLACE+"を クリアした！ おめでとう！":"🎉 クリア！ つぎの "+PLACE+"へ いけるよ。うえの ちずから えらんでね"):`この ${PLACE}の かんじを ぜんぶ みつけると、つぎの ${PLACE}へ いけるよ（あと ${sec.length-n}じ）`}</p>`;
     }
+    if(justCleared!=null){ const jc=justCleared, nx=jc+1<SEC_N?jc+1:null;
+      KF_CLEAR({name:isleName(jc), next:nx==null?null:isleName(nx), place:PLACE, locked:nx!=null&&!!(window.KF_PAY&&!KF_PAY.free(window.KF_GRADE,nx)),
+        go:()=>{ state.sec=nx; state.boss=null; state.chap=null; save(); renderAll(); renderQuestion(); }}); }
     if(justCleared!=null){ const jc=justCleared; justCleared=null; setTimeout(()=>{ const fb=quiz.querySelector(".feedback .res.ok"); if(fb && !fb.parentNode.querySelector(".pz-clear")){ const d=document.createElement("div"); d.className="pz-get pz-clear"; d.textContent=`🎉 「${isleName(jc)}」を クリア！ ${jc>=SEC_N-1?"ぜんぶ クリア！":"つぎの "+PLACE+"へ いけるよ"}`; fb.after(d); } },0); }
     return r;
   };
@@ -1815,9 +1854,11 @@ if((CH==="pirate"||CH==="unicorn") && typeof renderSea==="function"){
       const i=state.sec;
       if(i===state.cleared&&secDone(i)){
         state.cleared=i+1;
-        if(i+1<N&&window.KF_PAY&&!KF_PAY.free(window.KF_GRADE,i+1)){ msg=`🎉 「${nameOf(i)}」クリア！ つぎの ばしょは 🔒「ぜんぶ ひらく」で いけるよ`; setTimeout(()=>KF_PAY.open(),900); }
-        else if(i+1<N){ state.sec=i+1; state.chap=null; msg=`🎉 「${nameOf(i)}」クリア！ つぎは「${nameOf(i+1)}」へ しゅっぱつ！`; }
-        else msg=`🏆 ぜんぶの ばしょを クリア！ すごい！`;
+        // 大きく「クリア！」と出して、つぎへ 行くか きく（MAさん 2026-12-05。前は じどうで つぎへ すすんでいた）
+        const nx=i+1<N?i+1:null, lk=nx!=null&&!!(window.KF_PAY&&!KF_PAY.free(window.KF_GRADE,nx));
+        msg=nx==null?`🏆 ぜんぶの ばしょを クリア！ すごい！`:lk?`🎉 「${nameOf(i)}」クリア！ つぎの ばしょは 🔒「ぜんぶ ひらく」で いけるよ`:`🎉 「${nameOf(i)}」クリア！ つぎの ばしょ「${nameOf(nx)}」へ いけるよ`;
+        if(window.KF_CLEAR) KF_CLEAR({name:nameOf(i), next:nx==null?null:nameOf(nx), place:"ばしょ", locked:lk,
+          go:()=>{ state.sec=nx; state.chap=null; msg=""; save(); render(); if(typeof renderNest==="function") try{ renderNest(); }catch(e){} renderQuestion(); }});
       }
       save();
     }
@@ -1883,7 +1924,15 @@ if((CH==="pirate"||CH==="unicorn") && typeof renderSea==="function"){
   function learned(){ try{ const v=JSON.parse(localStorage.getItem("kanji-learn-v1")||"{}"); const L=(v.learned||{})[CH+"-"+G]||{}; return KS.filter(k=>L[k]).length; }catch(e){ return 0; } }
   function pts(){ const f=state.found||{}; return learned()+KS.filter(k=>f[k]).length; }
   const at=s=>Math.ceil(s*MAX/LAST);           // s だんかいめに なる ポイント
-  window.stageOf=function(){ const p=pts(); return p>=MAX?LAST:Math.min(LAST-1,Math.floor(p*LAST/MAX)); };
+  // 前の しくみ（正解の数÷PER、アプリ1.0）で とどいていた だんかいより 下げない（MAさん 2026-12-05）
+  // はじめて ひらいたときに 1回だけ きろくし、「記録をリセット」で 0 に もどす。
+  const FK="kanji-evo-keep-v1", SK=(typeof KEY==="string")?KEY:(CH+"-"+G);
+  function fl(){ try{ return JSON.parse(localStorage.getItem(FK)||"{}")||{}; }catch(e){ return {}; } }
+  function setFloor(v){ try{ const o=fl(); o[SK]=v; localStorage.setItem(FK,JSON.stringify(o)); }catch(e){} }
+  let floor=fl()[SK];
+  if(typeof floor!=="number"){ floor=(typeof PER==="number"&&PER>0)?Math.min(LAST,Math.floor((state.correct||0)/PER)):0; setFloor(floor); }
+  document.addEventListener("click",e=>{ if(e.target&&e.target.id==="resetYes"){ floor=0; setFloor(0); } },true);
+  window.stageOf=function(){ const p=pts(); const s=p>=MAX?LAST:Math.min(LAST-1,Math.floor(p*LAST/MAX)); return Math.max(s,floor); };
   function meter(){
     const bar=document.getElementById("meterBar"), txt=document.getElementById("meterTxt"); if(!bar||!txt) return;
     const st=stageOf(), p=pts();
@@ -1897,6 +1946,51 @@ if((CH==="pirate"||CH==="unicorn") && typeof renderSea==="function"){
   const en=document.getElementById("evoNext");
   if(en) new MutationObserver(()=>{ if(/あと\s*\d+\s*(もん|問)|あと\s*\d+問/.test(en.textContent)) en.textContent=nextTxt(); }).observe(en,{childList:true,characterData:true,subtree:true});
   try{ (window.renderRoom||window.renderNest)(); }catch(e){ meter(); }
+})();
+</script>
+<script>
+// しけんはんい（MAさん 2026-12-05）：トップで えらんだ 漢字だけから 出題する
+// 保存：localStorage kanji-range-v1 = {"<学年>":{ks:"字字字…", on:true|false}}（キャラ共通）
+(function(){
+  if(typeof pool!=="function"||typeof state!=="object"||typeof ALL==="undefined") return;
+  const G=window.KF_GRADE, RK="kanji-range-v1";
+  function load(){ try{ const v=JSON.parse(localStorage.getItem(RK)||"{}"); return v&&typeof v==="object"?v:{}; }catch(e){ return {}; } }
+  const all=load(), R=all[G]; if(!R||!R.ks) return;
+  // iPhoneアプリで まだ 買っていないときは、さいしょの ばしょの 字だけ（pay.js と同じ わけかた、MAさん 2026-12-05）
+  const LK=!!(window.KF_PAY&&!KF_PAY.free(G,1)), FN=ALL.length<=80?8:10, FS=new Set(ALL.slice(0,Math.round(ALL.length/FN)).map(c=>c.k));
+  const set=new Set(Array.from(R.ks).filter(k=>!LK||FS.has(k))), RA=ALL.filter(c=>set.has(c.k));
+  if(!RA.length) return;
+  const on=R.on!==false;
+  const css=document.createElement("style");
+  css.textContent=`.rng-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#FFF4D6;border:2px solid #E7B93E;color:#5B4413;border-radius:14px;padding:8px 12px;font-weight:700;font-size:.9rem;margin:8px 0}
+.rng-bar.off{background:var(--surface,#fff);border-color:var(--line,#e5e0d8);color:var(--muted,#777)}
+.rng-bar span{flex:1 1 12em}
+.rng-bar button{font:inherit;font-weight:800;font-size:.82rem;border:2px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:4px 12px;cursor:pointer}
+@media (prefers-color-scheme: dark){.rng-bar{background:#3A3018;color:#F5DE9C;border-color:#8A6D23}}`;
+  document.head.appendChild(css);
+  const bar=document.createElement("div"); bar.className="rng-bar"+(on?"":" off"); bar.setAttribute("role","status");
+  bar.innerHTML=on?`<span>🎯 しけんはんいの ${RA.length}字から 出しているよ</span><button type="button" id="rngT">ぜんぶから 出す</button>`
+                  :`<span>🎯 しけんはんい（${RA.length}字）が えらんであるよ</span><button type="button" id="rngT">はんいだけ 出す</button>`;
+  const hd=document.querySelector("header"); if(hd) hd.after(bar);
+  document.getElementById("rngT").onclick=()=>{
+    const a=load(); if(a[G]){ a[G].on=!on; try{ localStorage.setItem(RK,JSON.stringify(a)); }catch(e){} }
+    try{ state.cur=null; state.chap=null; save(); }catch(e){}
+    location.reload();
+  };
+  if(!on) return;
+  // 出題は はんいの 字だけ（進み具合の「チャプター練習」を えらんだ ときは その チャプター）
+  const _p=pool;
+  pool=function(){ if(state.chap!=null) return _p.apply(this,arguments); return RA; };
+  pickTarget=function(){
+    const P=pool();
+    const missed=P.filter(c=>state.miss[c.k]>0);
+    if(missed.length&&Math.random()<0.35) return missed[Math.floor(Math.random()*missed.length)];
+    const fresh=P.filter(c=>!(state.found||{})[c.k]);
+    if(fresh.length&&Math.random()<0.6) return fresh[Math.floor(Math.random()*fresh.length)];
+    return P[Math.floor(Math.random()*P.length)];
+  };
+  // いま 出ている 問題が はんいの 外なら 出しなおす
+  try{ const ck=current&&(current.k||(current.t&&current.t.k)); if(ck&&!set.has(ck)) renderQuestion(); }catch(e){}
 })();
 </script>
 <script>if(window.KF_PAY) KF_PAY.guardQuiz();</script>
