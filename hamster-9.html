@@ -1625,6 +1625,36 @@ if((CH==="pirate"||CH==="unicorn") && typeof renderSea==="function"){
   const PLACE=CH==="pirate"?"しま":"くに";
   const css2=document.createElement("style"); css2.textContent=`.sea .bossrow.nb{display:block;text-align:center;padding:12px}.sea .bossrow.nb p{margin:0}`; document.head.appendChild(css2);
   let justCleared=null;
+  // クリアしたら おおきく「クリア！」を出して、つぎの ばしょへ いくか きく（2026-12-05 MAさんの指示）
+  const css3=document.createElement("style"); css3.textContent=`.kf-clear{z-index:95}.kf-clear .evo-box{gap:12px}.kf-clr-big{font-size:2.6rem;font-weight:900;color:var(--acc);line-height:1.1;animation:pop .9s cubic-bezier(.2,1.6,.4,1)}.kf-clear .kf-clr-q{font-weight:800;font-size:1.05rem}.kf-clear .btn{width:100%}`; document.head.appendChild(css3);
+  function showClear(jc){
+    const ev=document.getElementById("evo");
+    if(ev && !ev.hidden){ setTimeout(()=>showClear(jc),300); return; }
+    const last=jc>=SEC_N-1, nx=jc+1;
+    const payLock=!last && window.KF_PAY && !KF_PAY.free(window.KF_GRADE,nx);
+    const ov=document.createElement("div"); ov.className="evo kf-clear";
+    ov.innerHTML=`<div class="evo-box" role="dialog" aria-modal="true" aria-labelledby="kfClrT">
+      <div class="kf-clr-big">🎉 クリア！</div>
+      <h2 id="kfClrT">「${esc(isleName(jc))}」の かんじを ぜんぶ みつけたよ！</h2>
+      <div class="kf-clr-q">${last?`ぜんぶの ${PLACE}を クリア！ おめでとう！`:payLock?`つぎの ${PLACE}「${esc(isleName(nx))}」は 🔒「ぜんぶ ひらく」で いけるよ`:`つぎの ${PLACE}「${esc(isleName(nx))}」へ いく？`}</div>
+      ${last?`<button type="button" class="btn" data-a="stay">やったね！</button>`
+        :payLock?`<button type="button" class="btn" data-a="pay">🔒 ぜんぶ ひらく</button><button type="button" class="btn ghost" data-a="stay">この ${PLACE}で つづける</button>`
+        :`<button type="button" class="btn" data-a="go">いく！（${esc(isleName(nx))}）</button><button type="button" class="btn ghost" data-a="stay">この ${PLACE}で つづける</button>`}
+    </div>`;
+    document.body.appendChild(ov);
+    ov.addEventListener("click",e=>{
+      const b=e.target.closest("button[data-a]"); if(!b) return;
+      ov.remove();
+      const a=b.dataset.a;
+      if(a==="go"){
+        state.sec=nx; state.boss=null; state.chap=null; save();
+        try{ renderAll(); }catch(_){ renderSea(); } renderQuestion();
+        const s=document.getElementById("sea"); if(s) s.scrollIntoView({behavior:"smooth",block:"start"});
+      }else if(a==="pay"){ try{ KF_PAY.open(); }catch(_){} }
+      else { const n=document.getElementById("nextBtn"); if(n) n.focus({preventScroll:true}); }
+    });
+    const f=ov.querySelector(".btn"); if(f) f.focus({preventScroll:true});
+  }
   const orig=renderSea;
   renderSea=function(){
     if(state.boss){ state.boss=null; save(); }
@@ -1637,7 +1667,7 @@ if((CH==="pirate"||CH==="unicorn") && typeof renderSea==="function"){
       row.className="bossrow nb";
       row.innerHTML=`<p>${clr?(last?"🎉 ぜんぶの "+PLACE+"を クリアした！ おめでとう！":"🎉 クリア！ つぎの "+PLACE+"へ いけるよ。うえの ちずから えらんでね"):`この ${PLACE}の かんじを ぜんぶ みつけると、つぎの ${PLACE}へ いけるよ（あと ${sec.length-n}じ）`}</p>`;
     }
-    if(justCleared!=null){ const jc=justCleared; justCleared=null; setTimeout(()=>{ const fb=quiz.querySelector(".feedback .res.ok"); if(fb && !fb.parentNode.querySelector(".pz-clear")){ const d=document.createElement("div"); d.className="pz-get pz-clear"; d.textContent=`🎉 「${isleName(jc)}」を クリア！ ${jc>=SEC_N-1?"ぜんぶ クリア！":"つぎの "+PLACE+"へ いけるよ"}`; fb.after(d); } },0); }
+    if(justCleared!=null){ const jc=justCleared; justCleared=null; setTimeout(()=>showClear(jc),400); }
     return r;
   };
   if(state.boss){ state.boss=null; save(); try{ renderQuestion(); }catch(e){} }
@@ -1705,6 +1735,36 @@ if((CH==="pirate"||CH==="unicorn") && typeof renderSea==="function"){
   };
 
   let msg="";
+  const css3=document.createElement("style"); css3.textContent=`.kf-clear{z-index:95}.kf-clear .evo-box{gap:12px}.kf-clr-big{font-size:2.6rem;font-weight:900;color:var(--acc,var(--jade,#7B5CC4));line-height:1.1;animation:pop .9s cubic-bezier(.2,1.6,.4,1)}.kf-clear .kf-clr-q{font-weight:800;font-size:1.05rem}.kf-clear .btn{width:100%}`; document.head.appendChild(css3);
+  function showClear(jc){
+    const ev=document.getElementById("evo");
+    if(ev && !ev.hidden){ setTimeout(()=>showClear(jc),300); return; }
+    const last=jc>=N-1, nx=jc+1;
+    const payLock=!last && window.KF_PAY && !KF_PAY.free(window.KF_GRADE,nx);
+    const ov=document.createElement("div"); ov.className="evo kf-clear";
+    ov.innerHTML=`<div class="evo-box" role="dialog" aria-modal="true" aria-labelledby="kfClrT">
+      <div class="kf-clr-big">🎉 クリア！</div>
+      <h2 id="kfClrT">「${escH(nameOf(jc))}」の かんじを ぜんぶ みつけたよ！</h2>
+      <div class="kf-clr-q">${last?"ぜんぶの ばしょを クリア！ おめでとう！":payLock?`つぎの ばしょ「${escH(nameOf(nx))}」は 🔒「ぜんぶ ひらく」で いけるよ`:`つぎの ばしょ「${escH(nameOf(nx))}」へ いく？`}</div>
+      ${last?`<button type="button" class="btn" data-a="stay">やったね！</button>`
+        :payLock?`<button type="button" class="btn" data-a="pay">🔒 ぜんぶ ひらく</button><button type="button" class="btn ghost" data-a="stay">ここで つづける</button>`
+        :`<button type="button" class="btn" data-a="go">いく！（${escH(nameOf(nx))}）</button><button type="button" class="btn ghost" data-a="stay">ここで つづける</button>`}
+    </div>`;
+    document.body.appendChild(ov);
+    ov.addEventListener("click",e=>{
+      const b=e.target.closest("button[data-a]"); if(!b) return;
+      ov.remove();
+      const a=b.dataset.a;
+      if(a==="go"){
+        state.sec=nx; state.chap=null; msg=""; save(); render();
+        if(typeof renderNest==="function") try{ renderNest(); }catch(_){}
+        renderQuestion();
+        const s=document.getElementById("mapSea"); if(s) s.scrollIntoView({behavior:"smooth",block:"start"});
+      }else if(a==="pay"){ try{ KF_PAY.open(); }catch(_){} }
+      else { const n=document.getElementById("nextBtn"); if(n) n.focus({preventScroll:true}); }
+    });
+    const f=ov.querySelector(".btn"); if(f) f.focus({preventScroll:true});
+  }
   const _g=grade;
   grade=function(ok){
     const was=locked, t=current&&current.t;
@@ -1714,9 +1774,9 @@ if((CH==="pirate"||CH==="unicorn") && typeof renderSea==="function"){
       const i=state.sec;
       if(i===state.cleared&&secDone(i)){
         state.cleared=i+1;
-        if(i+1<N&&window.KF_PAY&&!KF_PAY.free(window.KF_GRADE,i+1)){ msg=`🎉 「${nameOf(i)}」クリア！ つぎの ばしょは 🔒「ぜんぶ ひらく」で いけるよ`; setTimeout(()=>KF_PAY.open(),900); }
-        else if(i+1<N){ state.sec=i+1; state.chap=null; msg=`🎉 「${nameOf(i)}」クリア！ つぎは「${nameOf(i+1)}」へ しゅっぱつ！`; }
-        else msg=`🏆 ぜんぶの ばしょを クリア！ すごい！`;
+        // 自動で つぎへ すすまず、おおきく「クリア！」を出して いくか きく（2026-12-05 MAさんの指示）
+        msg=i+1<N?`🎉 「${nameOf(i)}」クリア！ つぎの ばしょへ いけるよ`:`🏆 ぜんぶの ばしょを クリア！ すごい！`;
+        setTimeout(()=>showClear(i),400);
       }
       save();
     }
