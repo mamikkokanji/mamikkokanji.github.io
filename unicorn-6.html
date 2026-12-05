@@ -1944,7 +1944,9 @@ if((CH==="pirate"||CH==="unicorn") && typeof renderSea==="function"){
   const G=window.KF_GRADE, RK="kanji-range-v1";
   function load(){ try{ const v=JSON.parse(localStorage.getItem(RK)||"{}"); return v&&typeof v==="object"?v:{}; }catch(e){ return {}; } }
   const all=load(), R=all[G]; if(!R||!R.ks) return;
-  const set=new Set(Array.from(R.ks)), RA=ALL.filter(c=>set.has(c.k));
+  // iPhoneアプリで まだ 買っていないときは、さいしょの ばしょの 字だけ（pay.js と同じ わけかた、MAさん 2026-12-05）
+  const LK=!!(window.KF_PAY&&!KF_PAY.free(G,1)), FN=ALL.length<=80?8:10, FS=new Set(ALL.slice(0,Math.round(ALL.length/FN)).map(c=>c.k));
+  const set=new Set(Array.from(R.ks).filter(k=>!LK||FS.has(k))), RA=ALL.filter(c=>set.has(c.k));
   if(!RA.length) return;
   const on=R.on!==false;
   const css=document.createElement("style");

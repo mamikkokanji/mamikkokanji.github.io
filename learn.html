@@ -395,10 +395,12 @@ function testState(){ try{ return JSON.parse(localStorage.getItem(TEST_KEY)||"nu
 // しけんはんい（MAさん 2026-12-05）：トップで えらんだ 字だけ（kanji-range-v1、キャラ共通）
 const RKEY="kanji-range-v1";
 function rngAll(){ try{ const v=JSON.parse(localStorage.getItem(RKEY)||"{}"); return v&&typeof v==="object"?v:{}; }catch(e){ return {}; } }
-const RNG=(()=>{ const r=rngAll()[GRADE]; if(!r||!r.ks) return null; const set=new Set(Array.from(r.ks).filter(k=>INFO[k])); return set.size?{set,on:r.on!==false}:null; })();
+// iPhoneアプリで まだ 買っていないときは、さいしょの ばしょの 字だけ（MAさん 2026-12-05）
+const RNG_LK=!!(window.KF_PAY&&!KF_PAY.free(GRADE,1));
+const RNG=(()=>{ const r=rngAll()[GRADE]; if(!r||!r.ks) return null; const set=new Set(Array.from(r.ks).filter(k=>INFO[k]&&(!RNG_LK||SECS[0].includes(k)))); return set.size?{set,on:r.on!==false}:null; })();
 const inR=k=>!RNG||!RNG.on||RNG.set.has(k);
 function rngToggle(){ const a=rngAll(); if(a[GRADE]){ a[GRADE].on=!RNG.on; try{ localStorage.setItem(RKEY,JSON.stringify(a)); }catch(e){} } location.reload(); }
-function nextK(){ return KS.find(k=>inR(k)&&!L[k]); }
+function nextK(){ return KS.find(k=>inR(k)&&!L[k]&&(!RNG_LK||!RNG||!RNG.on||SECS[0].includes(k))); }
 function home(){
   const ts=testSt(), n=KS.filter(k=>L[k]).length, nk=nextK();
   const star=k=>{ const t=ts[k]||{}; const anyOk=Object.values(t).some(v=>Array.isArray(v)&&v[0]>0); const kaki=Array.isArray(t.kaki)&&t.kaki[0]>0; return `<span class="st">${L[k]?"<b>★</b>":"☆"}${anyOk?"<b>★</b>":"☆"}${kaki?"<b>★</b>":"☆"}</span>`; };
