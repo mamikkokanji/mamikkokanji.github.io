@@ -86,6 +86,37 @@ h1{font-size:1.7rem;font-weight:900;margin:0;letter-spacing:.06em;text-align:cen
 .pirate{--c:var(--pirate);--soft:var(--pirate-soft)} .dragon{--c:var(--dragon);--soft:var(--dragon-soft)}
 .hamster{--c:var(--hamster);--soft:var(--hamster-soft)} .unicorn{--c:var(--unicorn);--soft:var(--unicorn-soft)}
 
+.rngrow{display:flex;align-items:center;gap:8px;font:inherit;width:100%;text-align:left;cursor:pointer;background:var(--surface);color:var(--ink);border:2px dashed var(--c);border-radius:12px;padding:6px 10px;font-size:.82rem;font-weight:700}
+.rngrow.set{border-style:solid;background:#FFF4D6;border-color:#E7B93E;color:#5B4413}
+.rngrow i{margin-left:auto;font-style:normal;color:var(--c);font-weight:900;white-space:nowrap}
+.rngrow:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.rng-ov{position:fixed;inset:0;z-index:200;background:rgba(30,25,20,.55);display:flex;align-items:flex-end;justify-content:center}
+.rng-sh{background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:92vh;max-height:92dvh;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.rng-hd{padding:14px 16px 8px;border-bottom:2px solid var(--line)}
+.rng-hd h2{margin:0;font-size:1.1rem;color:var(--c)}
+.rng-hd p{margin:2px 0 0;font-size:.8rem;color:var(--muted);line-height:1.5}
+.rng-body{overflow:auto;padding:10px 16px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+.rng-paste{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:10px}
+.rng-paste label{font-size:.82rem;font-weight:700}
+.rng-paste textarea{font:inherit;font-size:1rem;min-height:3.2em;border:2px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--bg);color:var(--ink);resize:vertical}
+.rng-paste .row{display:flex;gap:6px;flex-wrap:wrap}
+.rng-g h3{margin:0 0 6px;font-size:.88rem;display:flex;align-items:center;gap:8px}
+.rng-g h3 small{color:var(--muted);font-weight:700}
+.rng-g h3 button{margin-left:auto}
+.rng-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+.rng-t{font:inherit;font-size:1.35rem;font-weight:700;aspect-ratio:1;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;cursor:pointer;padding:0;line-height:1}
+.rng-t[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#fff}
+.rng-sb{font:inherit;font-weight:800;font-size:.8rem;border:2px solid var(--c);color:var(--c);background:var(--surface);border-radius:999px;padding:4px 12px;cursor:pointer}
+.rng-ft{display:flex;gap:8px;align-items:center;padding:10px 16px max(12px,env(safe-area-inset-bottom,0px));border-top:2px solid var(--line);background:var(--surface)}
+.rng-ft .cnt{font-weight:900;color:var(--c);margin-right:auto;font-size:.85rem}
+.rng-ft button{font:inherit;font-weight:800;border-radius:12px;padding:10px 12px;white-space:nowrap;cursor:pointer;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
+.rng-ft button.pri{background:var(--c);border-color:var(--c);color:#fff}
+.rng-msg{font-size:.8rem;color:var(--muted);min-height:1.2em;margin:0}
+.rng-t.lock{opacity:.45;font-size:1.05rem;position:relative}
+.rng-t.lock::after{content:"🔒";position:absolute;right:1px;bottom:0;font-size:.6rem}
+.rng-lk{margin:6px 0 0;font-size:.8rem;font-weight:700;color:#B4541A;line-height:1.5}
+.rng-lk button{font:inherit;font-weight:800;border:0;background:#E08A2E;color:#fff;border-radius:999px;padding:3px 10px;margin-left:4px;cursor:pointer}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rngrow.set{background:#3A3018;color:#F5DE9C;border-color:#8A6D23}}
 /* かんじフレンズ トップ（MAさんのデザイン画像に合わせる） */
 body{background:linear-gradient(180deg,#FFF9F0,#FBF1E3)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body{background:var(--bg)}}
@@ -169,12 +200,68 @@ function render(open){
     $("panel").innerHTML=`<h2>${c.name}：学年と モードを えらぶ</h2>`+c.kyus.map(k=>{ const n=learnInfo(c,k), q=quizInfo(c,k);
       return `<div class="gr"><h3><span class="gn">${GR[k]}年生</span><small>${KYU_TXT[k]}</small>${PAY&&!PAY.free(GR[k],1)?`<small class="lk">🔒 さいしょの ${PL}だけ むりょう</small>`:""}</h3><div class="two">
       <a class="md" href="learn.html?c=${c.id}&g=${LG[k]}"><b>📖 おぼえる</b><span>おぼえた ${n} / ${NK[k]}字</span><span class="pb"><i style="width:${n/NK[k]*100}%"></i></span></a>
-      <a class="md" href="${c.id}-${k}.html"><b>✏️ クイズ</b><span>${PL} ${q} / ${SECN[k]} クリア・${info(c,k).replace(/<\/?b>/g,"")}</span><span class="pb"><i style="width:${q/SECN[k]*100}%"></i></span></a></div></div>`; }).join("");
+      <a class="md" href="${c.id}-${k}.html"><b>✏️ クイズ</b><span>${PL} ${q} / ${SECN[k]} クリア・${info(c,k).replace(/<\/?b>/g,"")}</span><span class="pb"><i style="width:${q/SECN[k]*100}%"></i></span></a></div>${rngRow(LG[k])}</div>`; }).join("");
+    $("panel").querySelectorAll(".rngrow").forEach(b=>b.onclick=()=>rngOpen(c,b.dataset.g));
     // えらんだキャラの段のすぐ下に出す
     const cards=$("grid").querySelectorAll(".chara"), idx=CHARS.indexOf(c), end=cards[Math.min(idx|1,cards.length-1)];
     end.after($("panel"));
   }else{ $("grid").after($("panel"));
   }
+}
+
+// ---------- しけんはんい（MAさん 2026-12-05）：えらんだ 漢字だけ おぼえる・クイズ ----------
+// localStorage kanji-range-v1 = {"<学年>":{ks:"字字…", on:true|false}}（4人の キャラ 共通）
+const RKS={"1": "一右雨円王音下火花貝学気九休玉金空月犬見五口校左三山子四糸字耳七車手十出女小上森人水正生青夕石赤千川先早草足村大男竹中虫町天田土二日入年白八百文木本名目立力林六", "2": "引羽雲園遠何科夏家歌画回会海絵外角楽活間丸岩顔汽記帰弓牛魚京強教近兄形計元言原戸古午後語工公広交光考行高黄合谷国黒今才細作算止市矢姉思紙寺自時室社弱首秋週春書少場色食心新親図数西声星晴切雪船線前組走多太体台地池知茶昼長鳥朝直通弟店点電刀冬当東答頭同道読内南肉馬売買麦半番父風分聞米歩母方北毎妹万明鳴毛門夜野友用曜来里理話", "3": "悪安暗医委意育院員飲運泳駅央横屋温化荷界開階寒漢感館岸起期客究級急宮球去橋曲局業銀区苦君具係軽血決研県庫湖向幸港根号祭皿仕死使始指歯詩式写者主守取酒州拾終習集宿所暑昭消章商勝植申身神真進深次事持実受住重助乗世整昔全相送想速息族他対待炭短打代第題談着注柱丁帳調追定庭笛鉄転都投豆島湯登等度動童農波配箱畑発反坂板倍皮悲筆氷表品美鼻秒病負服福部物平返勉放味命面問役薬由油有遊予羊洋葉陽様落流旅両緑礼列練路和", "4": "愛案以衣位茨印英栄媛塩岡億加果貨課改械各覚潟完官関管観芽賀害街願希岐季旗器機求泣給挙共協鏡競極議漁熊訓軍郡群径景欠結建健験芸固功好香候康佐差菜埼最崎昨札刷察参産散材残氏司試鹿失借種周祝初松笑唱焼照臣信児治滋辞順城縄井成省清静席積折節説浅戦選然争倉巣束側卒孫続帯隊達単置仲沖兆低底的典伝徒灯特徳栃努働奈梨熱念敗博阪飯梅飛必票標不夫付府阜富副兵辺変別便包法望牧末満未民無約勇要養浴利陸良料量輪類令冷例連老労録", "5": "圧囲移因永営衛易益液演応往桜可仮価河過快解格確刊幹慣額眼紀基規寄喜久旧救居許境均禁技義逆句型経潔件険検限現減故個効厚航耕鉱構興講告混護査再災妻採際殺酸賛在財罪雑士支史志枝師資飼識質舎謝修招証象賞職織示似授述術準序条状情常性制政勢製精責績設接税絶祖素総則測率損造像増属貸態団断築貯張停提程適統得堂銅導毒独任燃能破犯判版比非肥費評貧備布婦復複粉武仏編弁保報豊墓防貿暴脈務夢迷綿輸余容略留領歴", "6": "胃異遺域宇映延沿恩我灰拡革閣割株干巻看簡危机揮貴疑吸供胸郷勤筋系敬警劇激穴券絹権憲源厳己呼誤后孝皇紅降鋼刻穀骨困砂座済裁策冊蚕至私姿視詞誌磁射捨尺若樹収宗就衆従縦縮熟純処署諸除承将傷障蒸針仁垂推寸盛聖誠舌宣専泉洗染銭善奏窓創装層操蔵臓存尊退宅担探誕段暖値宙忠著庁頂腸潮賃痛敵展討党糖届難乳認納脳派拝背肺俳班晩否批秘俵腹奮並陛閉片補暮宝訪亡忘棒枚幕密盟模訳郵優預幼欲翌乱卵覧裏律臨朗論"};
+const RKEY="kanji-range-v1";
+function rngAll(){ try{ const v=JSON.parse(localStorage.getItem(RKEY)||"{}"); return v&&typeof v==="object"?v:{}; }catch(e){ return {}; } }
+// iPhoneアプリで まだ 買っていないときは、2〜6年生は さいしょの ばしょの 字だけ えらべる（MAさん 2026-12-05）
+function rngFree(g){ const KS=Array.from(RKS[g]||""); if(!PAY||PAY.free(g,1)) return null; const N=KS.length<=80?8:10; return new Set(KS.slice(0,Math.round(KS.length/N))); }
+function rngGet(g){ const r=rngAll()[g]; if(!r||!r.ks) return null; const F=rngFree(g); if(!F) return r; const ks=Array.from(r.ks).filter(k=>F.has(k)).join(""); return ks?Object.assign({},r,{ks}):null; }
+function rngSave(g,ks,on){ const a=rngAll(); if(ks) a[g]={ks,on}; else delete a[g]; try{ localStorage.setItem(RKEY,JSON.stringify(a)); }catch(e){} }
+function rngRow(g){ const r=rngGet(g);
+  if(!r) return `<button type="button" class="rngrow" data-g="${g}"><span>🎯 しけんはんいを えらぶ（テストに でる 字だけ）</span><i>›</i></button>`;
+  const n=Array.from(r.ks).length;
+  return `<button type="button" class="rngrow ${r.on!==false?"set":""}" data-g="${g}"><span>🎯 しけんはんい ${n}字${r.on!==false?"だけ れんしゅう中":"（いまは ぜんぶ）"}</span><i>かえる ›</i></button>`; }
+function rngOpen(c,g){
+  const KS=Array.from(RKS[g]||""); if(!KS.length) return;
+  const cur=rngGet(g), sel=new Set(cur?Array.from(cur.ks):[]), FREE=rngFree(g), lk=k=>FREE&&!FREE.has(k);
+  const N=KS.length<=80?8:10, SECS=Array.from({length:N},(_,i)=>KS.slice(Math.round(i*KS.length/N),Math.round((i+1)*KS.length/N)));
+  const PN={pirate:["はじまりの島","ヤシの木の島","さんごの島","きりの島","火山の島","こおりの島","かぜの島","ほらあなの島","あらしの島","さいごの島"],
+    unicorn:["はじまりの草原","おはなの国","にじの谷","きりの森","ほのおの山","こおりの国","かぜの丘","ほらあなの国","かみなりの空","ゆめのお城"],
+    hamster:["ペンギンの すあな","こおりの はま","ゆきの さか","さかなの うみ","オーロラの そら","こおりの どうくつ","クジラの いりえ","ひょうざんの みなと","ゆきだるまの むら","なんきょくの てっぺん"],
+    dragon:["たまごのすみか","みどりのたに","ほのおの やま","こおりのどうくつ","かみなりの そら","にじのたき","ほうせきのどうくつ","くものしろ","ほしぞらのとう","でんせつのしんでん"]}[c.id];
+  const pname=i=>i===N-1?PN[PN.length-1]:PN[i];
+  const ov=document.createElement("div"); ov.className="rng-ov "+c.id; ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true"); ov.setAttribute("aria-label",g+"年生 しけんはんい");
+  ov.innerHTML=`<div class="rng-sh"><div class="rng-hd"><h2>🎯 ${g}年生の しけんはんいを えらぶ</h2><p>テストに でる 漢字を タップして えらんでね。えらぶと「おぼえる」と「クイズ」が その字だけに なります（4人の キャラ 共通）。</p>${FREE?`<p class="rng-lk">🔒 いまは さいしょの ばしょの 字だけ えらべます。<button type="button" id="rngBuy">ぜんぶ ひらく</button></p>`:""}</div>
+  <div class="rng-body">
+    <div class="rng-paste"><label for="rngTx">おうちの方へ：テストの おしらせの 文や 漢字を はりつけると、まとめて えらべます</label>
+      <textarea id="rngTx" placeholder="例：胃 異 遺 域 宇 映 延 沿 我 灰"></textarea>
+      <div class="row"><button type="button" class="rng-sb" id="rngAdd">この 字を えらぶ</button><button type="button" class="rng-sb" id="rngClr">ぜんぶ はずす</button></div>
+      <p class="rng-msg" id="rngMsg" aria-live="polite"></p></div>
+    ${SECS.map((ks,i)=>`<section class="rng-g"><h3>${i+1}. ${pname(i)}<small>${ks.length}字</small>${lk(ks[0])?`<button type="button" class="rng-sb" data-buy="1">🔒 ぜんぶ ひらく</button>`:`<button type="button" class="rng-sb" data-sec="${i}">ぜんぶ えらぶ</button>`}</h3><div class="rng-tiles">${ks.map(k=>lk(k)?`<button type="button" class="rng-t lock" data-buy="1" aria-label="${k}（ぜんぶ ひらくと えらべる）">${k}</button>`:`<button type="button" class="rng-t" data-k="${k}" aria-pressed="false">${k}</button>`).join("")}</div></section>`).join("")}
+  </div>
+  <div class="rng-ft"><span class="cnt" id="rngCnt"></span>${cur?`<button type="button" id="rngOff">はんいを けす</button>`:""}<button type="button" id="rngNo">とじる</button><button type="button" class="pri" id="rngOk">きめる</button></div></div>`;
+  document.body.appendChild(ov); const sh=ov.querySelector(".rng-sh"); document.body.style.overflow="hidden";
+  const q=s=>ov.querySelector(s);
+  const draw=()=>{ ov.querySelectorAll(".rng-t").forEach(b=>b.setAttribute("aria-pressed",sel.has(b.dataset.k)?"true":"false"));
+    ov.querySelectorAll("[data-sec]").forEach(b=>{ const all=SECS[+b.dataset.sec].every(k=>sel.has(k)); b.textContent=all?"ぜんぶ はずす":"ぜんぶ えらぶ"; });
+    q("#rngCnt").textContent=`えらんだ 字：${sel.size} / ${KS.length}`; q("#rngOk").disabled=!sel.size; q("#rngOk").style.opacity=sel.size?1:.5; };
+  const close=()=>{ ov.remove(); document.body.style.overflow=""; render(c.id); };
+  ov.addEventListener("click",e=>{
+    if(e.target.closest("[data-buy]")||e.target.id==="rngBuy"){ PAY.open(); return; }
+    const t=e.target.closest(".rng-t"); if(t){ const k=t.dataset.k; sel.has(k)?sel.delete(k):sel.add(k); draw(); return; }
+    const s=e.target.closest("[data-sec]"); if(s){ const ks=SECS[+s.dataset.sec], all=ks.every(k=>sel.has(k)); ks.forEach(k=>all?sel.delete(k):sel.add(k)); draw(); return; }
+    if(e.target===ov) close();
+  });
+  q("#rngAdd").onclick=()=>{ const tx=q("#rngTx").value, set=new Set(KS); let n=0, other=[], locked=[];
+    Array.from(tx).forEach(ch=>{ if(set.has(ch)){ if(lk(ch)){ if(!locked.includes(ch)) locked.push(ch); } else if(!sel.has(ch)){ sel.add(ch); n++; } } else if(/[一-鿿々]/.test(ch)&&!other.includes(ch)) other.push(ch); });
+    q("#rngMsg").textContent=`${n}字 えらびました。`+(locked.length?`（🔒 ぜんぶ ひらくと えらべる 字：${locked.slice(0,12).join("")}${locked.length>12?"…":""}）`:"")+(other.length?`（${g}年生では ない 字：${other.slice(0,12).join("")}${other.length>12?"…":""}）`:""); draw(); };
+  q("#rngClr").onclick=()=>{ sel.clear(); q("#rngMsg").textContent=""; draw(); };
+  q("#rngNo").onclick=close;
+  if(q("#rngOff")) q("#rngOff").onclick=()=>{ rngSave(g,null); close(); };
+  q("#rngOk").onclick=()=>{ if(!sel.size) return; const keep=FREE?Array.from((rngAll()[g]||{}).ks||"").filter(k=>!FREE.has(k)):[];  // 買う前に えらんだ ロックの 字は のこす
+    rngSave(g,KS.filter(k=>sel.has(k)||keep.includes(k)).join(""),true); close(); };
+  draw(); q("#rngNo").focus({preventScroll:true});
 }
 const L=last(), lm=L&&L.match(/^learn:(pirate|dragon|hamster|unicorn)-([1-6])$/);
 const m=L&&L.match(/^(pirate|dragon|hamster|unicorn)-(10|9|8|7|6|5)$/), lc=m&&CHARS.find(c=>c.id===m[1]&&c.kyus.includes(m[2]));
